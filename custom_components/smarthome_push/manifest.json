@@ -1,0 +1,14 @@
+{
+  "domain": "smarthome_push",
+  "name": "Kestrel push",
+  "codeowners": ["@rohanjariwala03"],
+  "config_flow": true,
+  "dependencies": ["http"],
+  "documentation": "https://github.com/rohanjariwala03/ha-kestrel-push",
+  "integration_type": "service",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/rohanjariwala03/ha-kestrel-push/issues",
+  "requirements": ["h2>=4.1.0"],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}

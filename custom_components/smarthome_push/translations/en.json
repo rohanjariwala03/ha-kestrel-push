@@ -1,0 +1,51 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kestrel push alerts",
+        "description": "How should Home Assistant reach your iPhone?",
+        "menu_options": {
+          "relay": "Kestrel relay (for the App Store app, nothing to set up)",
+          "own_key": "My own push key (for an app I build myself)"
+        }
+      },
+      "own_key": {
+        "title": "Your own push key",
+        "description": "For a copy of the app you build and sign yourself. Home Assistant sends alerts straight to Apple with the push key (.p8) from that Apple developer account: Certificates, Identifiers & Profiles › Keys.",
+        "data": {
+          "team_id": "Team ID",
+          "key_id": "Key ID",
+          "key": "Key (.p8 file contents)",
+          "bundle_id": "App bundle ID",
+          "sandbox": "Development build"
+        },
+        "data_description": {
+          "key": "Open the .p8 file in a text editor and paste everything, including the BEGIN and END lines.",
+          "sandbox": "On for apps installed from Xcode (development signing), off for TestFlight or App Store builds."
+        }
+      }
+    },
+    "error": {
+      "bad_key": "That isn't a push key. Paste the whole .p8 file, including the BEGIN and END lines."
+    },
+    "abort": {
+      "single_instance_allowed": "Already set up."
+    }
+  },
+  "services": {
+    "snooze": {
+      "name": "Snooze alerts",
+      "description": "Hold back Kestrel alerts for a while.",
+      "fields": {
+        "key": {
+          "name": "Alerts",
+          "description": "An alert's tag (one camera) or group: \"motion\" for every camera."
+        },
+        "minutes": {
+          "name": "Minutes",
+          "description": "How long; 0 ends the snooze."
+        }
+      }
+    }
+  }
+}
