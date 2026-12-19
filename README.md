@@ -21,6 +21,16 @@ data:
 
 HACS tells you when there's an update. Keep it up to date along with the app, so both sides match.
 
+## Guest passes
+
+With Kestrel Pro, Kestrel's Settings › **Guest passes** makes a link for a cleaner, dog walker or guest. It opens a
+page in any browser that works only the devices you picked (locks, garage doors and blinds, lights, switches, fans,
+scenes and scripts; never thermostats, alarms or cameras) until the pass ends or you end it. The guest needs no app
+and no Home Assistant login: the link is the key, and Home Assistant stores only a hash of it.
+
+Away from home, the link needs Home Assistant to be reachable from the internet: Home Assistant Cloud, or an external
+URL in Settings › System › Network.
+
 ## Privacy
 
 Apple only accepts alerts for Kestrel signed with Kestrel's push key, so a small relay ([source](https://github.com/rohanjariwala03/smart-home/tree/main/relay)) holds that key and passes your Home Assistant's alerts on to Apple. It needs no account and stores nothing; Google Cloud, where it runs, keeps its usual request logs (time, IP address, result) for 30 days, never the alert itself. Pictures in alerts stay on your network: the alert only carries a link to them on your Home Assistant.
