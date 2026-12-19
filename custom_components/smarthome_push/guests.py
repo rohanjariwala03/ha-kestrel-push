@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from datetime import timedelta
 import hashlib
-from html import escape
 import json
 import secrets
 from typing import Any
