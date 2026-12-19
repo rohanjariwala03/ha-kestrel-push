@@ -25,6 +25,7 @@ import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from . import guests
 from .apns import ACTIVITY_MINUTES, GONE, Apns, Relay, activity_end
 from .const import CONF_BUNDLE_ID, CONF_KEY, CONF_KEY_ID, CONF_RELAY, CONF_SANDBOX, CONF_TEAM_ID, DOMAIN, RELAY_URL
 
@@ -92,6 +93,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
     hass.http.register_view(DevicesView())
     hass.http.register_view(ActivitiesView())
+    await guests.setup(hass).load()  # Kestrel Pro's guest passes
     # A legacy notify platform: it takes `data` (picture, url, actions), like the companion app's.
     hass.async_create_task(
         discovery.async_load_platform(hass, Platform.NOTIFY, DOMAIN, {CONF_NAME: "smart_home_app"}, {})
