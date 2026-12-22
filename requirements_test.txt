@@ -1,2 +1,4 @@
 pytest-homeassistant-custom-component==0.13.372
+# 10.x dropped what that version's Bluetooth fixture patches (recover_adapter); the tests failed at setup.
+habluetooth==9.0.0
 h2>=4.1.0

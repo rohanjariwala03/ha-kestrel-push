@@ -19,6 +19,10 @@ data:
   message: The garage door has been open for 10 minutes.
 ```
 
+Kestrel for Mac shows the same alerts as Mac notifications while it's open (in the menu bar is enough). It reads
+them from Home Assistant itself, as the `smarthome_push_alert` event, so it needs Kestrel push 1.2 and a Home
+Assistant admin login. Nothing goes through Apple or the relay for the Mac.
+
 HACS tells you when there's an update. Keep it up to date along with the app, so both sides match.
 
 ## Guest passes

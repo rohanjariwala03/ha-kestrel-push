@@ -101,3 +101,29 @@ def test_relay_passes_apples_answer(monkeypatch: pytest.MonkeyPatch) -> None:
     assert asyncio.run(relay.send("ab" * 32, body, live_activity=True)) == (410, "Unregistered")
     assert sent[1][1]["push_type"] == "liveactivity" and "collapse" not in sent[1][1]
     assert asyncio.run(relay.send("ab" * 32, body)) == (503, "")
+
+
+async def test_alert_event_for_the_mac_app(hass) -> None:
+    """Every alert that isn't snoozed is also fired as an event, which Kestrel for Mac shows."""
+    from datetime import timedelta  # noqa: PLC0415
+
+    from smarthome_push import PushData  # noqa: PLC0415
+    from smarthome_push.const import ALERT_EVENT, DOMAIN  # noqa: PLC0415
+    from smarthome_push.notify import SmartHomeNotify  # noqa: PLC0415
+
+    from homeassistant.util import dt as dt_util  # noqa: PLC0415
+    from pytest_homeassistant_custom_component.common import async_capture_events  # noqa: PLC0415
+
+    push = hass.data[DOMAIN] = PushData(apns=None, devices={}, store=None)
+    push.snoozed = {"motion": (dt_util.utcnow() + timedelta(minutes=5)).isoformat()}
+    events = async_capture_events(hass, ALERT_EVENT)
+    service = SmartHomeNotify()
+    service.hass = hass
+
+    await service.async_send_message("Someone's at the door", title="Doorbell", data={"url": "smarthome://cameras"})
+    await service.async_send_message("Motion", title="Backyard", data={"group": "motion"})
+    await hass.async_block_till_done()
+
+    assert [e.data for e in events] == [
+        {"title": "Doorbell", "message": "Someone's at the door", "url": "smarthome://cameras", "tag": None, "targets": None}
+    ]
