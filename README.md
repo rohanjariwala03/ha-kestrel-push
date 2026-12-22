@@ -35,6 +35,14 @@ and no Home Assistant login: the link is the key, and Home Assistant stores only
 Away from home, the link needs Home Assistant to be reachable from the internet: Home Assistant Cloud, or an external
 URL in Settings › System › Network.
 
+### Kestrel Pro
+
+Making guest passes needs a Kestrel Pro license key ($9.99, once, from
+[Gumroad](https://rohanjariwala.gumroad.com/l/kestrel-pro)). Paste it in Settings › Devices & services › Kestrel push ›
+**Configure**. Passes that already exist keep working without it, and Home Assistants that had Kestrel push before Pro
+went on sale keep making them. Home Assistant checks the key with Gumroad when you enter it and once a day after that
+(it sends only the key); if Gumroad can't be reached, nothing changes. The code is open source: Pro is on your honour.
+
 ## Privacy
 
 Apple only accepts alerts for Kestrel signed with Kestrel's push key, so a small relay ([source](https://github.com/rohanjariwala03/smart-home/tree/main/relay)) holds that key and passes your Home Assistant's alerts on to Apple. It needs no account and stores nothing; Google Cloud, where it runs, keeps its usual request logs (time, IP address, result) for 30 days, never the alert itself. Pictures in alerts stay on your network: the alert only carries a link to them on your Home Assistant.

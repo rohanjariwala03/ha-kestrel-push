@@ -1,4 +1,4 @@
-"""Guest passes (Kestrel Pro): a link that works only the devices it names, until it expires.
+"""Guest passes (Kestrel Pro, see pro.py): a link that works only the devices it names, until it expires.
 
 The owner makes passes from the app (admin-only views). A guest opens the link in any browser: the page, its
 states and its actions take no Home Assistant login, so the link's secret is the only key. Only its sha256 is
@@ -18,11 +18,13 @@ from aiohttp import web
 import voluptuous as vol
 
 from homeassistant.components.http import HomeAssistantView
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from . import pro
 from .const import DOMAIN
 
 # What a guest may do, per domain: action -> service. Thermostats, alarms and cameras are left out on purpose.
@@ -56,8 +58,9 @@ def _hash(secret: str) -> str:
 class Guests:
     """The passes, kept in .storage, with expired ones dropped on load and when listed."""
 
-    def __init__(self, hass: HomeAssistant) -> None:
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass = hass
+        self.entry = entry
         self.store: Store[GuestStore] = Store(hass, 1, f"{DOMAIN}.guests")
         self.passes: GuestStore = {}
 
@@ -82,8 +85,8 @@ class Guests:
         return found if found and found["expires"] > dt_util.utcnow().isoformat() else None
 
 
-def setup(hass: HomeAssistant) -> Guests:
-    guests = hass.data[KEY] = Guests(hass)
+def setup(hass: HomeAssistant, entry: ConfigEntry) -> Guests:
+    guests = hass.data[KEY] = Guests(hass, entry)
     for view in (PassesView, PassView, GuestPageView, GuestStatesView, GuestActionView):
         hass.http.register_view(view())
     return guests
@@ -110,7 +113,7 @@ class PassesView(HomeAssistantView):
         if guests is None:
             return self.json_message("Kestrel push is not set up", 503)
         guests.prune()
-        return self.json({"passes": [_public(p) for p in guests.passes.values()]})
+        return self.json({"passes": [_public(p) for p in guests.passes.values()], "can_create": pro.is_pro(guests.entry)})
 
     async def post(self, request: web.Request) -> web.Response:
         if not request["hass_user"].is_admin:
@@ -118,6 +121,8 @@ class PassesView(HomeAssistantView):
         guests = _guests(request)
         if guests is None:
             return self.json_message("Kestrel push is not set up", 503)
+        if not pro.is_pro(guests.entry):
+            return self.json_message("Making guest passes needs Kestrel Pro", 402)
         try:
             body = NEW_PASS(await request.json())
         except (ValueError, vol.Invalid) as err:
