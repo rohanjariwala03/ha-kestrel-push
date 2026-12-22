@@ -13,7 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
 from .apns import GONE, activity_start, image_url, payload
-from .const import DOMAIN
+from .const import ALERT_EVENT, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -35,6 +35,17 @@ class SmartHomeNotify(BaseNotificationService):
         targets = kwargs.get(ATTR_TARGET)
         if push.is_snoozed(data.get("tag"), data.get("group")):
             return
+        # The Mac app has no push token: it stays connected to Home Assistant and shows this event itself.
+        self.hass.bus.async_fire(
+            ALERT_EVENT,
+            {
+                "title": kwargs.get(ATTR_TITLE),
+                "message": message,
+                "url": data.get("url"),
+                "tag": data.get("tag"),
+                "targets": targets,
+            },
+        )
         body = payload(message, kwargs.get(ATTR_TITLE), data, image_url(self.hass, data.get("image")))
         for token, device in list(push.devices.items()):
             if targets and device["name"] not in targets:

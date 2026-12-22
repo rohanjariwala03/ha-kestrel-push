@@ -1,6 +1,8 @@
 """Constants for Kestrel push."""
 
 DOMAIN = "smarthome_push"
+# Fired for every alert that isn't snoozed; Kestrel for Mac shows it.
+ALERT_EVENT = f"{DOMAIN}_alert"
 CONF_TEAM_ID = "team_id"
 CONF_KEY_ID = "key_id"
 CONF_KEY = "key"
