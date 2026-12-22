@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import timedelta
+from functools import partial
 import logging
 import time
 from typing import Any
@@ -20,12 +21,12 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_NAME, Platform
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.helpers import discovery
-from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.event import async_call_later, async_track_time_interval
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from . import guests
+from . import guests, pro
 from .apns import ACTIVITY_MINUTES, GONE, Apns, Relay, activity_end
 from .const import CONF_BUNDLE_ID, CONF_KEY, CONF_KEY_ID, CONF_RELAY, CONF_SANDBOX, CONF_TEAM_ID, DOMAIN, RELAY_URL
 
@@ -93,7 +94,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
     hass.http.register_view(DevicesView())
     hass.http.register_view(ActivitiesView())
-    await guests.setup(hass).load()  # Kestrel Pro's guest passes
+    await guests.setup(hass, entry).load()  # Kestrel Pro's guest passes
+    entry.async_create_background_task(hass, pro.recheck(hass, entry), "Kestrel Pro key check")
+    entry.async_on_unload(async_track_time_interval(hass, partial(pro.recheck, hass, entry), timedelta(days=1)))
     # A legacy notify platform: it takes `data` (picture, url, actions), like the companion app's.
     hass.async_create_task(
         discovery.async_load_platform(hass, Platform.NOTIFY, DOMAIN, {CONF_NAME: "smart_home_app"}, {})

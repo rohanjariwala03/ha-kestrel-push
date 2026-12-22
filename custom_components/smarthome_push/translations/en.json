@@ -47,5 +47,20 @@
         }
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Kestrel Pro",
+        "description": "Kestrel Pro turns on making guest passes. Buy a license key at {buy_url}, then paste it here. Leave it empty to take the key off this Home Assistant.",
+        "data": {
+          "pro_key": "License key"
+        }
+      }
+    },
+    "error": {
+      "bad_pro_key": "Gumroad doesn't know that key. It's in your Gumroad receipt email.",
+      "cannot_connect": "Couldn't reach Gumroad. Check Home Assistant's internet connection and try again."
+    }
   }
 }

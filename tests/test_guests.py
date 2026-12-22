@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import async_mock_service
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "custom_components"))
 from smarthome_push import guests  # noqa: E402
@@ -17,7 +17,7 @@ PASSES = "/api/smarthome_push/guests"
 
 async def test_guest_pass(hass, hass_client, hass_client_no_auth) -> None:
     assert await async_setup_component(hass, "http", {})
-    await guests.setup(hass).load()
+    await guests.setup(hass, MockConfigEntry(domain="smarthome_push")).load()  # set up before Pro: grandfathered
     hass.states.async_set("light.porch", "off", {"friendly_name": "Porch <b>light</b>"})
     hass.states.async_set("lock.front", "locked")
     turned_on = async_mock_service(hass, "light", "turn_on")
