@@ -16,7 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 VERIFY = "https://api.gumroad.com/v2/licenses/verify"
-GUMROAD_PRODUCT_ID = ""  # Gumroad › the product › Content › License key
+GUMROAD_PRODUCT_ID = "PgbBg7rL8zmqdXiKIknoWA=="  # Gumroad › Kestrel Pro › Content › License key
 BUY_URL = "https://rohanjariwala.gumroad.com/l/kestrel-pro"
 LAUNCH = datetime(2027, 1, 1, tzinfo=UTC)  # set to the day 1.3.0 is released
 CONF_PRO_KEY = "pro_key"
